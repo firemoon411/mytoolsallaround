@@ -27,6 +27,13 @@ const MODULES = [
     tools: []
   },
   {
+    id: 'video',
+    name: '视频处理',
+    icon: '🎬',
+    desc: '视频裁剪、截取片段等',
+    tools: []
+  },
+  {
     id: 'other',
     name: '其他',
     icon: '🧰',
