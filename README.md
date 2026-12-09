@@ -17,6 +17,7 @@ js/modules.js    模块与功能注册表（新增功能改这里）
 js/app.js        导航与路由
 js/tools/        各个功能的代码（每个功能一个文件）
 css/tools/       各个功能的样式
+vendor/          第三方运行库与 AI 模型（见 vendor/README.md）
 ```
 
 ### 当前模块
@@ -24,6 +25,7 @@ css/tools/       各个功能的样式
 - 📁 文件处理
 - 🖼️ 图片处理
   - 图片裁剪：拖拽框选、常用比例、预览并下载（纯浏览器处理，不上传）
+  - 图片去除背景：AI 本地抠图，透明 PNG 或纯色背景下载（模型放在 `vendor/`，首次约 58 MB，之后缓存）
 - 🧰 其他
 
 新增功能：在 `js/modules.js` 对应模块的 `tools` 数组中添加一项，提供 `id`、`name`、`desc` 和 `render(container)` 即可。较大的功能可以像 `js/tools/image-crop.js` 一样单独放一个文件，在 `index.html` 里 `js/modules.js` 之后、`js/app.js` 之前引入。

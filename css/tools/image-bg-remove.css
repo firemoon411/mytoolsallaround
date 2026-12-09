@@ -1,0 +1,28 @@
+/* ---------- 图片处理 → 图片去除背景（布局沿用 image-crop.css 的 crop-* 样式） ---------- */
+.bgr-img { display: block; max-width: 100%; max-height: 65vh; }
+.bgr-swatch {
+  display: inline-block;
+  width: 12px; height: 12px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0,0,0,.25);
+  border-radius: 3px;
+}
+.bgr-custom { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; }
+.bgr-custom input { width: 26px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; }
+.bgr-custom.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.bgr-status {
+  width: 80%;
+  max-width: 360px;
+  padding: 16px;
+  text-align: center;
+  font-size: 14px;
+  background: rgba(255,255,255,.92);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+.bgr-status.error { color: #b91c1c; }
+.bgr-bar { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.bgr-bar > div { height: 100%; width: 0; background: var(--primary); transition: width .2s; }
+.crop-btn:disabled { opacity: .5; cursor: not-allowed; }
