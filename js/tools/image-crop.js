@@ -52,6 +52,16 @@
             <button type="button" class="crop-btn" id="cropChange">换一张图片</button>
           </div>
 
+          <div class="crop-toolbar">
+            <span class="crop-label">边框</span>
+            <button type="button" class="crop-btn primary" id="cropAuto">✨ 自动识别边框</button>
+            <label class="crop-tol">灵敏度
+              <input type="range" id="cropTol" min="0" max="100" value="30">
+              <span id="cropTolVal">30</span>
+            </label>
+            <span class="crop-auto-msg" id="cropAutoMsg">自动去掉图片四周的纯色（白边、黑边等）或透明边</span>
+          </div>
+
           <div class="crop-compare">
             <section class="crop-pane">
               <div class="crop-pane-head">
@@ -156,6 +166,73 @@
       container.querySelectorAll('#cropRatios button').forEach(b => b.classList.toggle('active', b === btn));
       ratio = RATIOS[+btn.dataset.i].value;
       if (W) resetRect();
+    });
+
+    // ---------- 自动识别边框 ----------
+    const tolInput = $('cropTol');
+    tolInput.addEventListener('input', () => { $('cropTolVal').textContent = tolInput.value; });
+
+    function setRatioFree() {
+      ratio = 0;
+      container.querySelectorAll('#cropRatios button').forEach(b => b.classList.toggle('active', b.dataset.i === '0'));
+    }
+
+    // 找出四周与背景色相近（或透明）的边，返回内容区域（原图像素），找不到返回 null
+    function detectBorder(tol) {
+      const s = Math.min(1, 2000 / Math.max(W, H)); // 大图先缩小再分析，速度更快
+      const w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      const px = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
+
+      // 背景色：四个角里最多角都相近的那个颜色
+      const corners = [px(0, 0), px(w - 1, 0), px(0, h - 1), px(w - 1, h - 1)];
+      const t = tol * 2.55;
+      const near = (a, b) => (a[3] < 16 && b[3] < 16) ||
+        (Math.abs(a[0] - b[0]) <= t && Math.abs(a[1] - b[1]) <= t &&
+         Math.abs(a[2] - b[2]) <= t && Math.abs(a[3] - b[3]) <= t);
+      let bg = corners[0], best = -1;
+      corners.forEach(c => {
+        const n = corners.filter(o => near(c, o)).length;
+        if (n > best) { best = n; bg = c; }
+      });
+
+      const isBg = (x, y) => {
+        const i = (y * w + x) * 4;
+        return near(bg, [d[i], d[i + 1], d[i + 2], d[i + 3]]);
+      };
+      // 一行/一列里“非背景”像素不超过 0.3% 就算作边框，避免噪点、压缩杂色干扰
+      const rowIsBg = y => { let n = 0, lim = Math.max(1, w * 0.003); for (let x = 0; x < w; x++) if (!isBg(x, y) && ++n > lim) return false; return true; };
+      const colIsBg = (x, y0, y1) => { let n = 0, lim = Math.max(1, (y1 - y0 + 1) * 0.003); for (let y = y0; y <= y1; y++) if (!isBg(x, y) && ++n > lim) return false; return true; };
+
+      let top = 0, bottom = h - 1;
+      while (top < h && rowIsBg(top)) top++;
+      if (top >= h) return null; // 整张图都是同一种颜色
+      while (bottom > top && rowIsBg(bottom)) bottom--;
+      let left = 0, right = w - 1;
+      while (left < w && colIsBg(left, top, bottom)) left++;
+      while (right > left && colIsBg(right, top, bottom)) right--;
+
+      const x0 = Math.max(0, Math.floor(left / s)), y0 = Math.max(0, Math.floor(top / s));
+      const x1 = Math.min(W, Math.ceil((right + 1) / s)), y1 = Math.min(H, Math.ceil((bottom + 1) / s));
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+
+    $('cropAuto').addEventListener('click', () => {
+      const msg = $('cropAutoMsg');
+      const r = detectBorder(+tolInput.value);
+      if (!r) { msg.textContent = '整张图几乎是同一种颜色，没有找到内容'; return; }
+      if (r.x === 0 && r.y === 0 && r.w === W && r.h === H) {
+        msg.textContent = '没有发现可去除的边框，可以调高灵敏度再试';
+        return;
+      }
+      setRatioFree();
+      rect = r;
+      update();
+      msg.textContent = `已去掉边框：上 ${r.y}、下 ${H - r.y - r.h}、左 ${r.x}、右 ${W - r.x - r.w} px。不满意可以调灵敏度或手动拖动微调`;
     });
 
     // 按当前比例生成居中的最大选区（自由比例时取图片中间 80%）
