@@ -29,6 +29,7 @@ vendor/          第三方运行库与 AI 模型（见 vendor/README.md）
   - 图片去除背景：AI 本地抠图，透明 PNG 或纯色背景下载（模型放在 `vendor/`，首次约 58 MB，之后缓存）
 - 🎬 视频处理
   - 视频裁剪：按开始/结束时间截取片段，或框选画面区域裁剪，原视频与结果左右对照（浏览器 WebCodecs 本地处理，运行库在 `vendor/mediabunny/`，约 0.75 MB；需新版 Chrome / Edge）
+  - 视频合并：把多个视频按顺序拼接成一个，可拖动排序、删除；尺寸 / 格式 / 帧率不同时自动统一（加黑边、裁满或拉伸可选），声音统一为 48kHz 双声道（同样用 `vendor/mediabunny/`）
 - 🧰 其他
 
 新增功能：在 `js/modules.js` 对应模块的 `tools` 数组中添加一项，提供 `id`、`name`、`desc` 和 `render(container)` 即可。较大的功能可以像 `js/tools/image-crop.js` 一样单独放一个文件，在 `index.html` 里 `js/modules.js` 之后、`js/app.js` 之前引入。
