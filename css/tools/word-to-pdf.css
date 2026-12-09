@@ -1,0 +1,48 @@
+/* ---------- 文件处理 → Word 转 PDF（上传区、按钮沿用 image-crop.css 的 crop-* 样式） ---------- */
+.w2p-name { font-weight: 600; word-break: break-all; }
+.w2p-toolbar .crop-label { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.w2p-select {
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--panel);
+}
+.w2p-hint { margin: 0 0 12px; line-height: 1.6; }
+.w2p-status { margin: 0 auto 12px; }
+
+/* 预览区：灰色背景上一页页白纸 */
+.w2p-preview {
+  max-height: 75vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #e5e7eb;
+}
+.w2p-preview:empty { display: none; }
+.w2p-preview .docx-wrapper { background: #e5e7eb; padding: 24px; }
+.w2p-preview .docx-wrapper > section.docx { margin-bottom: 24px; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+
+/* 打印 / 另存为 PDF：只留下文档页面 */
+@media print {
+  body.w2p-print .topbar,
+  body.w2p-print .sidebar,
+  body.w2p-print .breadcrumb,
+  body.w2p-print .content > h1,
+  body.w2p-print .content > .subtitle,
+  body.w2p-print .w2p-toolbar,
+  body.w2p-print .w2p-hint,
+  body.w2p-print .w2p-status { display: none !important; }
+  body.w2p-print { background: #fff; }
+  body.w2p-print .layout { padding: 0; display: block; }
+  body.w2p-print .content { margin: 0; padding: 0; max-width: none; }
+  body.w2p-print .tool-panel { border: none; padding: 0; border-radius: 0; }
+  body.w2p-print .w2p-preview { max-height: none; overflow: visible; border: none; border-radius: 0; background: #fff; }
+  body.w2p-print .w2p-preview .docx-wrapper { background: #fff; padding: 0; display: block; }
+  body.w2p-print .w2p-preview .docx-wrapper > section.docx {
+    margin: 0; box-shadow: none;
+    break-after: page; page-break-after: always;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  body.w2p-print .w2p-preview .docx-wrapper > section.docx:last-child { break-after: auto; page-break-after: auto; }
+}
