@@ -1,0 +1,119 @@
+/* ---------- 图片处理 → 图片裁剪 ---------- */
+.crop-tool [hidden] { display: none !important; }
+
+.crop-drop {
+  display: block;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 48px 20px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  transition: border-color .15s, background .15s;
+}
+.crop-drop:hover, .crop-drop.over { border-color: var(--primary); background: var(--primary-soft); }
+.crop-drop-icon { font-size: 40px; margin-bottom: 8px; }
+.crop-hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.crop-label { font-size: 14px; color: var(--muted); }
+
+.crop-toolbar { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.crop-ratios { display: flex; flex-wrap: wrap; gap: 6px; }
+.crop-ratios button, .crop-btn {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.crop-ratios button:hover, .crop-btn:hover { border-color: var(--primary); }
+.crop-ratios button.active, .crop-btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.crop-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13px; color: var(--muted); }
+.crop-fields label { display: flex; align-items: center; gap: 4px; }
+.crop-fields input, .crop-actions select {
+  width: 80px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--panel);
+}
+
+/* 左右对比 */
+.crop-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+.crop-pane {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex; flex-direction: column;
+}
+.crop-pane-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.crop-pane-meta { font-size: 13px; color: var(--muted); }
+.crop-pane-body {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 280px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+.crop-checker { background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.crop-pane-body canvas { display: block; max-width: 100%; max-height: 65vh; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.crop-actions { display: flex; gap: 8px; margin-top: 12px; }
+.crop-actions select { width: auto; flex: 1; font-size: 14px; }
+.crop-actions .crop-btn { flex: 1; padding: 9px 12px; }
+
+/* 裁剪舞台 */
+.crop-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+  background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+.crop-stage img { display: block; max-width: 100%; max-height: 65vh; pointer-events: none; }
+.crop-mask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+.crop-hole { position: absolute; box-shadow: 0 0 0 9999px rgba(0,0,0,.5); }
+.crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  outline: 1px solid rgba(0,0,0,.5);
+  cursor: move;
+  background-image:
+    linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)),
+    linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)),
+    linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)),
+    linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5));
+  background-size: 1px 100%, 1px 100%, 100% 1px, 100% 1px;
+  background-position: 33.33% 0, 66.67% 0, 0 33.33%, 0 66.67%;
+  background-repeat: no-repeat;
+}
+.crop-handle {
+  position: absolute;
+  width: 12px; height: 12px;
+  background: #fff;
+  border: 1px solid var(--primary);
+  border-radius: 2px;
+  margin: -6px 0 0 -6px;
+}
+.h-nw { left: 0; top: 0; cursor: nwse-resize; }
+.h-n  { left: 50%; top: 0; cursor: ns-resize; }
+.h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.h-e  { left: 100%; top: 50%; cursor: ew-resize; }
+.h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.h-s  { left: 50%; top: 100%; cursor: ns-resize; }
+.h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.h-w  { left: 0; top: 50%; cursor: ew-resize; }
+
+@media (max-width: 900px) {
+  .crop-compare { grid-template-columns: 1fr; }
+  .crop-handle { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+}

@@ -16,6 +16,7 @@ css/style.css    样式
 js/modules.js    模块与功能注册表（新增功能改这里）
 js/app.js        导航与路由
 js/tools/        各个功能的代码（每个功能一个文件）
+css/tools/       各个功能的样式
 ```
 
 ### 当前模块
@@ -26,3 +27,5 @@ js/tools/        各个功能的代码（每个功能一个文件）
 - 🧰 其他
 
 新增功能：在 `js/modules.js` 对应模块的 `tools` 数组中添加一项，提供 `id`、`name`、`desc` 和 `render(container)` 即可。较大的功能可以像 `js/tools/image-crop.js` 一样单独放一个文件，在 `index.html` 里 `js/modules.js` 之后、`js/app.js` 之前引入。
+
+每次修改 CSS/JS 后，把 `index.html` 里引用文件后面的 `?v=数字` 加 1，避免浏览器用旧缓存导致页面显示异常。

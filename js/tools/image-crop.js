@@ -40,39 +40,53 @@
             </div>
           </div>
 
-          <div class="crop-main">
-            <div class="crop-stage-wrap">
-              <div class="crop-stage" id="cropStage">
-                <img id="cropImg" alt="待裁剪图片" draggable="false">
-                <div class="crop-mask"><div class="crop-hole" id="cropHole"></div></div>
-                <div class="crop-box" id="cropBox">
-                  ${HANDLES.map(h => `<span class="crop-handle h-${h}" data-h="${h}"></span>`).join('')}
+          <div class="crop-toolbar">
+            <span class="crop-label">选区</span>
+            <div class="crop-fields">
+              <label>X <input type="number" min="0" data-k="x"></label>
+              <label>Y <input type="number" min="0" data-k="y"></label>
+              <label>宽 <input type="number" min="1" data-k="w"></label>
+              <label>高 <input type="number" min="1" data-k="h"></label>
+            </div>
+            <button type="button" class="crop-btn" id="cropReset">重置选区</button>
+            <button type="button" class="crop-btn" id="cropChange">换一张图片</button>
+          </div>
+
+          <div class="crop-compare">
+            <section class="crop-pane">
+              <div class="crop-pane-head">
+                <strong>原图</strong>
+                <span class="crop-pane-meta" id="cropOrigInfo"></span>
+              </div>
+              <div class="crop-pane-body">
+                <div class="crop-stage" id="cropStage">
+                  <img id="cropImg" alt="待裁剪图片" draggable="false">
+                  <div class="crop-mask"><div class="crop-hole" id="cropHole"></div></div>
+                  <div class="crop-box" id="cropBox">
+                    ${HANDLES.map(h => `<span class="crop-handle h-${h}" data-h="${h}"></span>`).join('')}
+                  </div>
                 </div>
               </div>
               <div class="crop-hint">在图片上拖动可框选新区域；拖动选框可移动；拖动边角可调整大小。</div>
-            </div>
+            </section>
 
-            <div class="crop-side">
-              <div class="crop-info" id="cropInfo"></div>
-              <div class="crop-fields">
-                <label>X <input type="number" min="0" data-k="x"></label>
-                <label>Y <input type="number" min="0" data-k="y"></label>
-                <label>宽 <input type="number" min="1" data-k="w"></label>
-                <label>高 <input type="number" min="1" data-k="h"></label>
+            <section class="crop-pane">
+              <div class="crop-pane-head">
+                <strong>裁剪结果</strong>
+                <span class="crop-pane-meta" id="cropInfo"></span>
               </div>
-              <div class="crop-label">预览</div>
-              <div class="crop-preview"><canvas id="cropPreview"></canvas></div>
-              <label class="crop-format">保存格式
-                <select id="cropFormat">
+              <div class="crop-pane-body crop-checker">
+                <canvas id="cropPreview"></canvas>
+              </div>
+              <div class="crop-actions">
+                <select id="cropFormat" aria-label="保存格式">
                   <option value="image/png">PNG（无损）</option>
                   <option value="image/jpeg">JPG（体积小）</option>
                   <option value="image/webp">WebP</option>
                 </select>
-              </label>
-              <button type="button" class="crop-btn primary" id="cropDownload">下载裁剪结果</button>
-              <button type="button" class="crop-btn" id="cropReset">重置选区</button>
-              <button type="button" class="crop-btn" id="cropChange">换一张图片</button>
-            </div>
+                <button type="button" class="crop-btn primary" id="cropDownload">下载裁剪结果</button>
+              </div>
+            </section>
           </div>
         </div>
       </div>`;
@@ -281,7 +295,8 @@
         el.style.height = (rect.h / H * 100) + '%';
       });
       const c = rounded();
-      info.innerHTML = `原图：${W} × ${H} px<br>裁剪后：<strong>${c.w} × ${c.h} px</strong>`;
+      $('cropOrigInfo').textContent = `${W} × ${H} px`;
+      info.textContent = `${c.w} × ${c.h} px`;
       fields.forEach(f => { if (document.activeElement !== f) f.value = c[f.dataset.k]; });
       if (!previewQueued) {
         previewQueued = true;
@@ -291,7 +306,7 @@
 
     function drawPreview() {
       const c = rounded();
-      const max = 240;
+      const max = 1000;
       const s = Math.min(1, max / Math.max(c.w, c.h));
       preview.width = Math.max(1, Math.round(c.w * s));
       preview.height = Math.max(1, Math.round(c.h * s));
