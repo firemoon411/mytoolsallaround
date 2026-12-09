@@ -235,10 +235,10 @@
       msg.textContent = `已去掉边框：上 ${r.y}、下 ${H - r.y - r.h}、左 ${r.x}、右 ${W - r.x - r.w} px。不满意可以调灵敏度或手动拖动微调`;
     });
 
-    // 按当前比例生成居中的最大选区（自由比例时取图片中间 80%）
+    // 按当前比例生成居中的最大选区（自由比例时为整张原图）
     function resetRect() {
       const r = currentRatio();
-      let w = W * 0.8, h = H * 0.8;
+      let w = W, h = H;
       if (r) {
         if (W / H > r) { h = H; w = h * r; } else { w = W; h = w / r; }
       }
@@ -307,7 +307,9 @@
       e.preventDefault();
       const p = toImage(e);
       const h = e.target.dataset.h;
-      let mode = h ? 'resize' : (e.target === box ? 'move' : 'new');
+      // 选框是整张图时无处可移动，直接在图上拖动即为框选新区域
+      const full = rect.w >= W - 0.5 && rect.h >= H - 0.5;
+      let mode = h ? 'resize' : (e.target === box && !full ? 'move' : 'new');
       drag = { mode, h, start: p, r0: { ...rect } };
       stage.setPointerCapture(e.pointerId);
     });
