@@ -113,6 +113,11 @@
 .h-sw { left: 0; top: 100%; cursor: nesw-resize; }
 .h-w  { left: 0; top: 50%; cursor: ew-resize; }
 
+.crop-tol { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.crop-tol input { width: 110px; }
+.crop-tol span { min-width: 2em; }
+.crop-auto-msg { font-size: 13px; color: var(--muted); }
+
 @media (max-width: 900px) {
   .crop-compare { grid-template-columns: 1fr; }
   .crop-handle { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
