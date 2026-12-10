@@ -1,0 +1,65 @@
+/* ---------- 图片处理 → 图片拼接（布局沿用 image-crop.css 的 crop-* 样式） ---------- */
+.collage-select {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--panel);
+  color: var(--text);
+}
+.collage-tool input[type="color"] { width: 40px; height: 28px; padding: 1px 2px; }
+.collage-tool .crop-fields .collage-check input { width: auto; }
+
+.collage-list {
+  flex: 1;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px;
+  min-height: 280px; max-height: 70vh; overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+.collage-item {
+  position: relative;
+  width: 132px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: grab;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.collage-item.dragging { opacity: .4; }
+.collage-item.drop-before { box-shadow: -4px 0 0 var(--primary); }
+.collage-item.drop-after { box-shadow: 4px 0 0 var(--primary); }
+.collage-item img {
+  display: block;
+  width: 100%; height: 100px;
+  object-fit: contain;
+  background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 12px 12px;
+  pointer-events: none;
+}
+.collage-num {
+  position: absolute; left: 4px; top: 4px;
+  min-width: 20px; padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--primary); color: #fff;
+  font-size: 12px; line-height: 18px; text-align: center;
+}
+.collage-item-bar {
+  display: flex; align-items: center; gap: 2px;
+  padding: 3px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--muted);
+}
+.collage-item-bar span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.collage-item-bar button {
+  border: none; background: none; cursor: pointer;
+  padding: 2px 5px; border-radius: 4px;
+  font-size: 12px; color: var(--text);
+}
+.collage-item-bar button:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
+.collage-item-bar button:disabled { opacity: .3; cursor: default; }
+.collage-item-bar .collage-del:hover { background: #fee2e2; color: #dc2626; }
+
+.collage-preview { overflow: auto; max-height: 70vh; }
+.collage-preview canvas { max-height: 65vh; }
