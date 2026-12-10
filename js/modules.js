@@ -30,7 +30,7 @@ const MODULES = [
     id: 'video',
     name: '视频处理',
     icon: '🎬',
-    desc: '视频裁剪、视频合并等',
+    desc: '视频裁剪、视频合并、提取硬字幕等',
     tools: []
   },
   {

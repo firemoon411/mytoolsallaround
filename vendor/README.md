@@ -1,6 +1,6 @@
 # 第三方文件（vendor）
 
-这些文件直接放在本站，供「图片去除背景」「Word 转 PDF」「PDF 转 Word」「视频裁剪」「视频合并」在浏览器本地运行，不依赖国外 CDN。
+这些文件直接放在本站，供「图片去除背景」「Word 转 PDF」「PDF 转 Word」「视频裁剪」「视频合并」「提取硬字幕」在浏览器本地运行，不依赖国外 CDN。
 
 | 目录 | 来源 | 许可 |
 | --- | --- | --- |
@@ -12,3 +12,4 @@
 | `docx2pdf/jspdf.umd.min.js` | npm `jspdf@4.2.1` 的 `dist/jspdf.umd.min.js`（生成 PDF） | MIT |
 | `mediabunny/mediabunny.min.mjs` | npm `mediabunny@1.66.5` 的 `dist/bundles/mediabunny.min.mjs`（「视频裁剪」「视频合并」用，基于浏览器 WebCodecs 编解码，不需要 SharedArrayBuffer） | MPL-2.0（见该目录 LICENSE） |
 | `pdfjs/` | npm `pdfjs-dist@6.5.438` 的 `build/pdf.min.mjs`、`build/pdf.worker.min.mjs`，以及 `cmaps/`（中文等字体编码表）、`standard_fonts/`、`iccs/`、`wasm/`（JPEG2000 / JBIG2 图片解码，不含 quickjs）（「PDF 转 Word」读取 PDF 用；生成 .docx 用 `docx2pdf/jszip.min.js`，预览用 `docx2pdf/docx-preview.min.js`） | Apache-2.0（见该目录 LICENSE，wasm 各自的许可见 `wasm/LICENSE_*`） |
+| `ppocr-v5/` | npm `pdfmarkdown-ppocrv5-models@1.0.0`：PaddleOCR **PP-OCRv5 mobile** 文字检测模型（`.ort`）、识别模型（`.onnx`，中英日、简繁体）和字典，原样未改（「提取硬字幕」用，由 `onnxruntime-web/` 运行） | Apache-2.0（见该目录 LICENSE） |
