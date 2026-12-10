@@ -1,6 +1,6 @@
 # 第三方文件（vendor）
 
-这些文件直接放在本站，供「图片去除背景」「Word 转 PDF」「PDF 转 Word」「视频裁剪」「视频合并」「提取硬字幕」「语音识别字幕」在浏览器本地运行，不依赖国外 CDN。
+这些文件直接放在本站，供「图片去除背景」「Word 转 PDF」「PDF 转 Word」「视频裁剪」「视频合并」「提取硬字幕」「语音识别字幕」「文字翻译」在浏览器本地运行，不依赖国外 CDN。
 
 | 目录 | 来源 | 许可 |
 | --- | --- | --- |
@@ -17,3 +17,5 @@
 | `whisper/ort-wasm-simd-threaded.asyncify.mjs/.wasm` | npm `onnxruntime-web@1.31.0-dev.20260914-8d85527a0`（上面 transformers.js 内置的 onnxruntime 版本对应的 wasm） | MIT |
 | `whisper/whisper-base/`、`whisper/whisper-small/` | OpenAI Whisper base / small 的 ONNX 量化版（Xenova/transformers.js q8 格式），取自 npm `sts-whisper-base@1.0.0`、`sts-whisper-small@1.0.0`。超过 50 MB 的 .onnx 按 40 MB 切成 `.part0`、`.part1`…（GitHub 单文件上限 100 MB），由 `js/tools/speech-subtitle-worker.js` 下载时拼回 | MIT（Whisper 模型）/ Apache-2.0 |
 | `opencc/t2cn.js` | npm `opencc-js@1.4.2` 的 `dist/umd/t2cn.js`（识别结果繁体转简体） | MIT / Apache-2.0（见该目录 LICENSE） |
+| `bergamot/translator-worker.js`、`bergamot-translator-worker.js/.wasm` | npm `@browsermt/bergamot-translator@0.4.9` 的 `worker/` 目录（Bergamot 翻译引擎，「文字翻译」用，在 Web Worker 里运行） | MPL-2.0（见该目录 LICENSE） |
+| `bergamot/models/` | Mozilla Firefox Translations 翻译模型：中↔英、日↔英、韩↔英共 6 个方向（gzip 原样，来源见该目录 LICENSE），浏览器下载后用 DecompressionStream 解压 | MPL-2.0 |

@@ -36,6 +36,7 @@ vendor/          第三方运行库与 AI 模型（见 vendor/README.md）
   - 提取硬字幕：识别画面上已有的字幕文字（没有字幕文件的视频），框选字幕区域后按间隔取帧识别，相同文字自动合并成带时间的字幕，可编辑后导出 SRT / TXT（PaddleOCR PP-OCRv5 中英文模型，放在 `vendor/ppocr-v5/`，约 21 MB，首次下载后缓存在浏览器）
   - 语音识别字幕：听视频或音频里说的话自动生成带时间的字幕（中文 / 英语 / 日语 / 韩语，可指定或每段自动识别语言），没人说话的部分自动跳过，可编辑后导出 SRT / TXT（OpenAI Whisper 量化模型：标准 base 约 80 MB、高精度 small 约 250 MB，由 Transformers.js 在浏览器后台线程运行，放在 `vendor/whisper/`；繁转简用 `vendor/opencc/`；首次下载后缓存在浏览器）
 - 🧰 其他
+  - 文字翻译：中文 / 英语 / 日语 / 韩语互译，可自动识别原文语言，原文和译文都能朗读（Mozilla Firefox 离线翻译模型，由 Bergamot 在浏览器后台线程运行，放在 `vendor/bergamot/`，每个方向约 36 MB，用到哪个方向才下载并缓存；中日、中韩、日韩经英语中转；朗读用浏览器/系统自带语音）
 
 新增功能：在 `js/modules.js` 对应模块的 `tools` 数组中添加一项，提供 `id`、`name`、`desc` 和 `render(container)` 即可。较大的功能可以像 `js/tools/image-crop.js` 一样单独放一个文件，在 `index.html` 里 `js/modules.js` 之后、`js/app.js` 之前引入。
 

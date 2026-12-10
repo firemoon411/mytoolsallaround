@@ -1,0 +1,23 @@
+/* ---------- 其他 → 文字翻译（复用 image-crop.css 的 crop-* 和 video-crop.css 的 vc-* 样式） ---------- */
+.tt-bar { gap: 8px 10px; }
+.tt-select {
+  padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 14px; background: var(--panel); color: var(--text); min-width: 96px;
+}
+.tt-select.tt-small { min-width: 0; padding: 4px 6px; font-size: 13px; }
+.tt-auto { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.tt-panes { margin-top: 12px; }
+.tt-text {
+  display: block; width: 100%; box-sizing: border-box; min-height: 240px; resize: vertical;
+  padding: 10px 12px; font: inherit; font-size: 16px; line-height: 1.6;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text);
+}
+.tt-text:focus { outline: none; border-color: var(--primary); }
+.tt-out { background: #f9fafb; }
+.tt-panes .crop-actions .crop-btn { flex: 0 1 auto; }
+.tt-note { margin-top: 14px; line-height: 1.8; }
+@media (max-width: 700px) {
+  .tt-panes { grid-template-columns: 1fr; }
+  .tt-text { min-height: 160px; }
+}
+#ttSwap { font-size: 16px; padding: 4px 12px; }
