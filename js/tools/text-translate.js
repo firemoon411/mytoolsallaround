@@ -1,6 +1,6 @@
 /**
  * 其他 → 文字翻译
- * 中文 / 英语 / 日语 / 韩语 互译（可自动识别原文语言），原文和译文都可以朗读。
+ * 中文 / 英语 / 日语 / 韩语 互译（可自动识别原文语言，可勾选多种目标语言一次翻好），原文和译文都可以朗读。
  *
  * 翻译：Mozilla Firefox 离线翻译模型（Bergamot），在浏览器里本地运行，文字不会上传。
  *   运行库和模型都放在本站 vendor/bergamot/ 下（不依赖国外 CDN）。
@@ -161,7 +161,7 @@
       { model: get('model'), shortlist: get('lex'), vocabs });
   }
 
-  // 确保需要的方向都已加载；不需要的先释放（内存有限，最多同时放 2 个）
+  // 确保需要的方向都已加载；不需要的先释放（内存有限）
   async function ensureModels(keys, onProgress) {
     await initEngine();
     for (const k of [...loaded]) {
@@ -182,26 +182,38 @@
     }
   }
 
-  async function translate(text, from, to, onProgress) {
-    const keys = route(from, to);
-    if (!keys.length) return text;
-    await ensureModels(keys, onProgress);
-    // 按行翻译，保留原来的换行和空行
+  // 一步翻译（key 如 'zhen'），按行翻译，保留原来的换行和空行
+  async function translateStep(text, key) {
     const lines = text.split(/\r?\n/);
     const idx = [], texts = [];
     lines.forEach((l, i) => { if (l.trim()) { idx.push(i); texts.push({ text: l.trim(), html: false }); } });
     if (!texts.length) return '';
-    const models = keys.map(k => ({ from: k.slice(0, 2), to: k.slice(2) }));
     let res;
     try {
-      res = await call('translate', { models, texts });
+      res = await call('translate', { models: [{ from: key.slice(0, 2), to: key.slice(2) }], texts });
     } catch (err) {
       resetEngine(); // 出错（多半是内存不够）后重启引擎，下次重新加载
       throw new Error('翻译出错，请缩短文字后重试（' + err.message + '）');
     }
     const out = lines.map(() => '');
-    res.forEach((r, j) => { out[idx[j]] = tidy(r.target.text, to); });
+    res.forEach((r, j) => { out[idx[j]] = r.target.text; });
     return out.join('\n');
+  }
+
+  // 把原文翻成多种语言：非英语原文先翻成英语（只翻一次），再从英语翻成各个目标语言。
+  // 引擎一次只放 1 个模型，内存占用小。onResult(目标语言, 译文) 每完成一种就回调一次。
+  async function translateMulti(text, from, targets, onProgress, onResult) {
+    let english = from === 'en' ? text : null;
+    if (from !== 'en') {
+      await ensureModels([from + 'en'], onProgress);
+      english = await translateStep(text, from + 'en');
+      if (targets.includes('en')) onResult('en', english);
+    }
+    for (const to of targets) {
+      if (to === 'en') continue;
+      await ensureModels(['en' + to], onProgress);
+      onResult(to, tidy(await translateStep(english, 'en' + to), to));
+    }
   }
 
   // ---------------- 朗读（浏览器自带语音） ----------------
@@ -269,18 +281,35 @@
   }
 
   // ---------------- 界面 ----------------
+  const PREF_KEY = 'text-translate-targets';
+  function loadTargets() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PREF_KEY));
+      if (Array.isArray(v) && v.length && v.every(k => k in LANGS)) return v;
+    } catch (e) { /* 忽略 */ }
+    return ['en'];
+  }
+
   function render(container) {
     stopSpeaking();
-    const opts = (withAuto, sel) => (withAuto ? '<option value="auto">自动识别</option>' : '') +
-      Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.name}</option>`).join('');
+    const fromOpts = '<option value="auto">自动识别</option>' +
+      Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+    const saved = loadTargets();
+    const checks = Object.entries(LANGS).map(([k, v]) =>
+      `<label class="tt-check"><input type="checkbox" value="${k}"${saved.includes(k) ? ' checked' : ''}> ${v.name}</label>`).join('');
 
     container.innerHTML = `
       <div class="crop-tool tt-tool">
         <div class="crop-toolbar tt-bar">
-          <select id="ttFrom" class="tt-select" aria-label="原文语言">${opts(true, 'auto')}</select>
-          <button type="button" class="crop-btn" id="ttSwap" title="交换原文和译文语言">⇄</button>
-          <select id="ttTo" class="tt-select" aria-label="译文语言">${opts(false, 'en')}</select>
+          <label class="tt-auto">原文
+            <select id="ttFrom" class="tt-select" aria-label="原文语言">${fromOpts}</select>
+          </label>
+          <span class="tt-arrow">→</span>
+          <span class="tt-auto">翻译成</span>
+          <div class="tt-checks" id="ttTargets">${checks}</div>
           <button type="button" class="crop-btn primary" id="ttRun">翻译</button>
+        </div>
+        <div class="crop-toolbar tt-bar tt-bar2">
           <label class="tt-auto"><input type="checkbox" id="ttAuto" checked> 边输入边翻译</label>
           <label class="tt-auto">朗读语速
             <select id="ttRate" class="tt-select tt-small">
@@ -307,24 +336,20 @@
               <button type="button" class="crop-btn" id="ttClear">清空</button>
             </div>
           </section>
-          <section class="crop-pane">
-            <div class="crop-pane-head">
-              <strong>译文</strong>
-              <span class="crop-pane-meta" id="ttDstMeta"></span>
-            </div>
-            <textarea id="ttDst" class="tt-text tt-out" readonly placeholder="翻译结果会显示在这里"></textarea>
-            <div class="crop-actions">
-              <button type="button" class="crop-btn" id="ttSpeakDst">🔊 朗读</button>
-              <button type="button" class="crop-btn" id="ttCopy">复制译文</button>
+          <section class="tt-results">
+            <div id="ttList"></div>
+            <div class="crop-actions" id="ttAllActions" hidden>
+              <button type="button" class="crop-btn" id="ttCopyAll">复制全部译文</button>
             </div>
           </section>
         </div>
         <div class="vc-msg" id="ttMsg"></div>
 
         <div class="crop-hint tt-note">
+          · 「翻译成」可以同时勾选多种语言，一次全部翻好；勾选会自动记住。<br>
           · 翻译在你的浏览器里本地完成，文字不会上传。用的是 Mozilla（Firefox 浏览器）的离线翻译模型。<br>
           · 第一次翻译某个方向时要下载模型（每个方向约 36 MB），之后保存在浏览器里，再用就很快。<br>
-          · 中日、中韩、日韩之间没有直接的模型，会先翻成英语再翻过去，所以要下载两个模型，准确度也会差一点。<br>
+          · 中日、中韩、日韩之间没有直接的模型，会先翻成英语再翻过去，所以准确度会差一点。<br>
           · 机器翻译难免有错，重要内容请人工核对。<br>
           · 朗读用的是电脑/手机系统自带的语音。没声音或提示找不到语音时：Windows 在「设置 → 时间和语言 → 语言和区域」添加对应语言（含语音）；
             Mac 在「系统设置 → 辅助功能 → 朗读内容 → 系统声音」里添加；手机在系统的「文字转语音」设置里下载语音包。Chrome 自带的「Google」在线语音需要能访问外网。
@@ -332,20 +357,19 @@
       </div>`;
 
     const $ = id => container.querySelector('#' + id);
-    const fromSel = $('ttFrom'), toSel = $('ttTo'), src = $('ttSrc'), dst = $('ttDst');
-    const srcMeta = $('ttSrcMeta'), dstMeta = $('ttDstMeta'), msg = $('ttMsg');
+    const fromSel = $('ttFrom'), src = $('ttSrc'), list = $('ttList');
+    const srcMeta = $('ttSrcMeta'), msg = $('ttMsg');
     const prog = $('ttProgress'), barFill = $('ttBarFill'), progText = $('ttProgressText');
-    const autoChk = $('ttAuto'), rateSel = $('ttRate');
+    const autoChk = $('ttAuto'), rateSel = $('ttRate'), allActions = $('ttAllActions');
+    const targetBoxes = [...container.querySelectorAll('#ttTargets input')];
 
     let detected = null;    // 自动识别出的原文语言
-    let lastTo = 'en';      // 本次实际翻译的目标语言
     let running = false, queued = false, timer = 0;
+    let cards = {};         // 目标语言 → { el, out, meta }
 
     const setMsg = t => { msg.textContent = t; };
-
-    function srcLang() {
-      return fromSel.value === 'auto' ? detected : fromSel.value;
-    }
+    const srcLang = () => fromSel.value === 'auto' ? detected : fromSel.value;
+    const targets = () => targetBoxes.filter(b => b.checked).map(b => b.value);
 
     function updateSrcMeta() {
       const text = src.value;
@@ -355,6 +379,52 @@
       if (fromSel.value === 'auto' && detected) s = `识别为：${LANGS[detected].name}` + (s ? ' · ' + s : '');
       if (n >= MAX_CHARS) s += `（最多 ${MAX_CHARS} 字）`;
       srcMeta.textContent = s;
+    }
+
+    // 按勾选的语言生成译文卡片（已有的保留内容）
+    function buildCards() {
+      const want = targets();
+      const old = cards;
+      cards = {};
+      list.innerHTML = '';
+      for (const to of want) {
+        let c = old[to];
+        if (!c) {
+          const el = document.createElement('div');
+          el.className = 'crop-pane tt-card';
+          el.innerHTML = `
+            <div class="crop-pane-head">
+              <strong>${LANGS[to].name}</strong>
+              <span class="crop-pane-meta"></span>
+            </div>
+            <textarea class="tt-text tt-out" readonly placeholder="${LANGS[to].name}译文会显示在这里"></textarea>
+            <div class="crop-actions">
+              <button type="button" class="crop-btn" data-act="speak">🔊 朗读</button>
+              <button type="button" class="crop-btn" data-act="copy">复制</button>
+            </div>`;
+          c = { el, out: el.querySelector('textarea'), meta: el.querySelector('.crop-pane-meta') };
+          el.querySelector('[data-act="speak"]').addEventListener('click', e => {
+            if (c.out.value.trim()) speak(c.out.value, to, +rateSel.value, e.currentTarget, setMsg);
+          });
+          el.querySelector('[data-act="copy"]').addEventListener('click', () => copy(c.out.value, `${LANGS[to].name}译文已复制`));
+          c.out.classList.toggle('tt-one', want.length === 1);
+        }
+        c.out.classList.toggle('tt-one', want.length === 1);
+        cards[to] = c;
+        list.appendChild(c.el);
+      }
+      if (!want.length) list.innerHTML = '<div class="crop-pane tt-card tt-empty">请在上面「翻译成」里至少勾选一种语言</div>';
+      allActions.hidden = want.length < 2;
+    }
+
+    async function copy(text, okMsg) {
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+      }
+      setMsg(okMsg);
     }
 
     function showProgress(done, total) {
@@ -370,31 +440,36 @@
       const text = src.value;
       updateSrcMeta();
       const from = srcLang();
-      if (!text.trim() || !from) { dst.value = ''; dstMeta.textContent = ''; setMsg(''); return; }
-      let to = toSel.value, same = '';
-      // 自动识别时，原文和目标语言相同 → 中文翻成英语，其他翻成中文（不改用户选的目标语言）
-      if (fromSel.value === 'auto' && from === to) {
-        to = from === 'zh' ? 'en' : 'zh';
-        same = `（原文已是${LANGS[from].name}）`;
+      const want = targets();
+      if (!text.trim() || !from) {
+        for (const c of Object.values(cards)) { c.out.value = ''; c.meta.textContent = ''; }
+        setMsg('');
+        return;
       }
       running = true;
       setMsg('');
-      dstMeta.textContent = '翻译中…';
+      const todo = [];
+      for (const to of want) {
+        const c = cards[to];
+        if (to === from) { c.out.value = text; c.meta.textContent = '（原文就是这种语言）'; }
+        else { todo.push(to); c.meta.textContent = '翻译中…'; }
+      }
+      const t0 = performance.now();
       try {
-        const t0 = performance.now();
-        const out = await translate(text, from, to, showProgress);
-        prog.hidden = true;
-        if (src.value === text || !queued) {
-          dst.value = out;
-          lastTo = to;
+        await translateMulti(text, from, todo, showProgress, (to, out) => {
+          prog.hidden = true;
+          if (queued && src.value !== text) return; // 已经改了原文，等下一轮
+          const c = cards[to];
+          if (!c) return;
+          c.out.value = out;
           const via = route(from, to).length > 1 ? '（经英语中转）' : '';
-          dstMeta.textContent = from === to ? '' : `${LANGS[from].name} → ${LANGS[to].name}${via}${same} · ${((performance.now() - t0) / 1000).toFixed(1)} 秒`;
-        }
+          c.meta.textContent = `${LANGS[from].name} → ${LANGS[to].name}${via} · ${((performance.now() - t0) / 1000).toFixed(1)} 秒`;
+        });
       } catch (err) {
-        prog.hidden = true;
-        dstMeta.textContent = '';
         setMsg(err.message || String(err));
+        for (const to of todo) if (cards[to] && cards[to].meta.textContent === '翻译中…') cards[to].meta.textContent = '';
       } finally {
+        prog.hidden = true;
         running = false;
         if (queued) { queued = false; run(); }
       }
@@ -410,30 +485,22 @@
     });
     $('ttRun').addEventListener('click', () => { clearTimeout(timer); run(); });
     fromSel.addEventListener('change', () => { updateSrcMeta(); if (src.value.trim()) run(); });
-    toSel.addEventListener('change', () => { if (src.value.trim()) run(); });
-
-    $('ttSwap').addEventListener('click', () => {
-      const from = srcLang() || (fromSel.value === 'auto' ? null : fromSel.value);
-      const to = toSel.value;
-      if (!from) { setMsg('先输入文字，或选好原文语言再交换。'); return; }
-      fromSel.value = to;
-      toSel.value = from;
-      if (dst.value.trim()) src.value = dst.value;
-      dst.value = '';
-      updateSrcMeta();
+    targetBoxes.forEach(b => b.addEventListener('change', () => {
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(targets())); } catch (e) { /* 忽略 */ }
+      buildCards();
       if (src.value.trim()) run();
-    });
+    }));
 
     $('ttClear').addEventListener('click', () => {
-      src.value = ''; dst.value = ''; dstMeta.textContent = ''; setMsg('');
+      src.value = ''; setMsg('');
+      for (const c of Object.values(cards)) { c.out.value = ''; c.meta.textContent = ''; }
       updateSrcMeta(); stopSpeaking(); src.focus();
     });
 
-    $('ttCopy').addEventListener('click', async () => {
-      if (!dst.value) return;
-      try { await navigator.clipboard.writeText(dst.value); }
-      catch (e) { dst.select(); document.execCommand('copy'); }
-      setMsg('译文已复制');
+    $('ttCopyAll').addEventListener('click', () => {
+      const parts = targets().filter(to => cards[to] && cards[to].out.value.trim())
+        .map(to => `【${LANGS[to].name}】\n${cards[to].out.value}`);
+      copy(parts.join('\n\n'), '全部译文已复制');
     });
 
     $('ttSpeakSrc').addEventListener('click', e => {
@@ -442,22 +509,20 @@
       if (!lang) { setMsg('认不出原文是哪种语言，请在左上角选一下。'); return; }
       speak(src.value, lang, +rateSel.value, e.currentTarget, setMsg);
     });
-    $('ttSpeakDst').addEventListener('click', e => {
-      if (!dst.value.trim()) return;
-      speak(dst.value, lastTo, +rateSel.value, e.currentTarget, setMsg);
-    });
 
     // 有的浏览器（Chrome）语音列表是异步加载的，先触发一下
-    if (synth) { synth.getVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', () => {}); }
+    if (synth) synth.getVoices();
 
     // 离开页面时停止朗读
     window.addEventListener('hashchange', stopSpeaking, { once: true });
+
+    buildCards();
   }
 
   MODULES.find(m => m.id === 'other').tools.push({
     id: 'translate',
     name: '文字翻译',
-    desc: '中文、英语、日语、韩语互译，可自动识别语言，原文译文都能朗读',
+    desc: '中文、英语、日语、韩语互译，可一次翻成多种语言，原文译文都能朗读',
     render
   });
 })();
