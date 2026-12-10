@@ -33,6 +33,7 @@ vendor/          第三方运行库与 AI 模型（见 vendor/README.md）
 - 🎬 视频处理
   - 视频裁剪：按开始/结束时间截取片段，或框选画面区域裁剪，原视频与结果左右对照（浏览器 WebCodecs 本地处理，运行库在 `vendor/mediabunny/`，约 0.75 MB；需新版 Chrome / Edge）
   - 视频合并：把多个视频按顺序拼接成一个，可拖动排序、删除；尺寸 / 格式 / 帧率不同时自动统一（加黑边、裁满或拉伸可选），声音统一为 48kHz 双声道（同样用 `vendor/mediabunny/`）
+  - 提取硬字幕：识别画面上已有的字幕文字（没有字幕文件的视频），框选字幕区域后按间隔取帧识别，相同文字自动合并成带时间的字幕，可编辑后导出 SRT / TXT（PaddleOCR PP-OCRv5 中英文模型，放在 `vendor/ppocr-v5/`，约 21 MB，首次下载后缓存在浏览器）
 - 🧰 其他
 
 新增功能：在 `js/modules.js` 对应模块的 `tools` 数组中添加一项，提供 `id`、`name`、`desc` 和 `render(container)` 即可。较大的功能可以像 `js/tools/image-crop.js` 一样单独放一个文件，在 `index.html` 里 `js/modules.js` 之后、`js/app.js` 之前引入。
