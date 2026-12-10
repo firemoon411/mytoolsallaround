@@ -13,11 +13,25 @@
   border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text);
 }
 .tt-text:focus { outline: none; border-color: var(--primary); }
-.tt-out { background: #f9fafb; }
-.tt-panes .crop-actions .crop-btn { flex: 0 1 auto; }
+.tt-out { background: #f9fafb; min-height: 110px; }
+.tt-out.tt-one { min-height: 240px; }
+.tt-bar2 { margin-top: -4px; }
+.tt-arrow { color: var(--muted); }
+.tt-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-check {
+  display: flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
+}
+.tt-check:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.tt-results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#ttList { display: flex; flex-direction: column; gap: 12px; }
+.tt-card .crop-actions { margin-top: 8px; }
+.tt-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 40px 12px; }
+.tt-results > .crop-actions { margin-top: 0; }
+.tt-tool .crop-actions .crop-btn { flex: 0 1 auto; }
+.tt-panes { align-items: start; }
 .tt-note { margin-top: 14px; line-height: 1.8; }
 @media (max-width: 700px) {
   .tt-panes { grid-template-columns: 1fr; }
   .tt-text { min-height: 160px; }
 }
-#ttSwap { font-size: 16px; padding: 4px 12px; }
