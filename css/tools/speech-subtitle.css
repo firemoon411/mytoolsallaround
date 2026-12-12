@@ -1,9 +1,0 @@
-/* ---------- 视频处理 → 语音识别字幕（列表等复用 video-subtitle-ocr.css 的 vs-* 样式） ---------- */
-.ss-player { display: flex; justify-content: center; align-items: center; background: #111; border-radius: 8px; min-height: 60px; }
-.ss-player .ss-video { display: block; max-width: 100%; max-height: 56vh; border-radius: 8px; }
-.ss-player .ss-audio { width: 100%; margin: 14px; }
-.ss-caption {
-  min-height: 2.6em; margin-top: 8px; padding: 6px 10px; border-radius: 6px;
-  background: #1f2937; color: #fff; text-align: center; font-size: 15px; line-height: 1.5;
-}
-.ss-caption:empty { background: transparent; }
