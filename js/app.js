@@ -2,10 +2,15 @@
   const navList = document.getElementById('navList');
   const content = document.getElementById('content');
   const sidebar = document.getElementById('sidebar');
+  // 只有一个分类时不要首页：打开网站直接进入该分类的功能列表
+  const SINGLE = MODULES.length === 1 ? MODULES[0] : null;
 
   // ---------- 导航 ----------
   function buildNav() {
-    const items = [{ href: '#/', icon: '🏠', name: '首页', key: '' }]
+    const items = SINGLE
+      ? [{ href: '#/', icon: SINGLE.icon, name: '全部功能', key: '' }]
+          .concat(SINGLE.tools.map(t => ({ href: '#/' + SINGLE.id + '/' + t.id, icon: '›', name: t.name, key: t.id })))
+      : [{ href: '#/', icon: '🏠', name: '首页', key: '' }]
       .concat(MODULES.map(m => ({ href: '#/' + m.id, icon: m.icon, name: m.name, key: m.id })));
     navList.innerHTML = items.map(i =>
       `<li><a href="${i.href}" data-key="${i.key}"><span class="icon">${i.icon}</span>${i.name}</a></li>`
@@ -45,7 +50,7 @@
         </div>`
       : `<div class="placeholder">该模块暂无功能，后续逐步添加。</div>`;
     content.innerHTML = `
-      <div class="breadcrumb"><a href="#/">首页</a> / ${mod.name}</div>
+      ${SINGLE ? '' : `<div class="breadcrumb"><a href="#/">首页</a> / ${mod.name}</div>`}
       <h1>${mod.icon} ${mod.name}</h1>
       <p class="subtitle">${mod.desc}</p>
       ${body}`;
@@ -53,7 +58,7 @@
 
   function renderTool(mod, tool) {
     content.innerHTML = `
-      <div class="breadcrumb"><a href="#/">首页</a> / <a href="#/${mod.id}">${mod.name}</a> / ${tool.name}</div>
+      <div class="breadcrumb">${SINGLE ? '' : '<a href="#/">首页</a> / '}<a href="${SINGLE ? '#/' : '#/' + mod.id}">${mod.name}</a> / ${tool.name}</div>
       <h1>${tool.name}</h1>
       <p class="subtitle">${tool.desc || ''}</p>
       <div class="tool-panel" id="toolPanel"></div>`;
@@ -63,7 +68,7 @@
   }
 
   function renderNotFound() {
-    content.innerHTML = `<h1>页面不存在</h1><p><a href="#/">返回首页</a></p>`;
+    content.innerHTML = `<h1>页面不存在</h1><p><a href="#/">${SINGLE ? '返回功能列表' : '返回首页'}</a></p>`;
   }
 
   // ---------- 路由 ----------
@@ -72,11 +77,12 @@
     const mod = MODULES.find(m => m.id === parts[0]);
     sidebar.classList.remove('open');
 
-    if (parts.length === 0) { setActive(''); renderHome(); }
+    if (SINGLE && parts.length <= 1 && (!parts[0] || mod)) { setActive(''); renderModule(SINGLE); }
+    else if (parts.length === 0) { setActive(''); renderHome(); }
     else if (!mod) { setActive(null); renderNotFound(); }
     else if (parts.length === 1) { setActive(mod.id); renderModule(mod); }
     else {
-      setActive(mod.id);
+      setActive(SINGLE ? parts[1] : mod.id);
       const tool = mod.tools.find(t => t.id === parts[1]);
       tool ? renderTool(mod, tool) : renderNotFound();
     }
