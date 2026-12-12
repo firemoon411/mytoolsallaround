@@ -26,7 +26,7 @@
   // ---------- 页面 ----------
   function renderHome() {
     content.innerHTML = `
-      <h1>常用功能集合</h1>
+      <h1>常用功能集合 1</h1>
       <p class="subtitle">个人日常工作与生活常用工具，按模块分类。</p>
       <div class="card-grid">
         ${MODULES.map(m => `
