@@ -1,6 +1,6 @@
-# mytoolsallaround · 常用功能集合
+# mytoolsallaround1 · 常用功能集合 1（图片处理）
 
-在线访问：https://firemoon411.github.io/mytoolsallaround/
+在线访问：https://firemoon411.github.io/mytoolsallaround1/
 
 
 个人日常工作与生活工具网站，纯静态页面（HTML + CSS + JavaScript），无需安装或构建。
@@ -22,7 +22,10 @@ vendor/          第三方运行库与 AI 模型（见 vendor/README.md）
 
 ### 当前模块
 
-> 本站只放图片处理工具。视频处理（视频裁剪、拆分、合并、去除边框、提取硬字幕、语音识别字幕、歌词对齐字幕）已移到新站 [mytoolsallaround3](https://github.com/firemoon411/mytoolsallaround3)（在线访问：https://firemoon411.github.io/mytoolsallaround3/）；PDF 转 Word、文字翻译、图片文字识别在 [mytoolsallaround2](https://github.com/firemoon411/mytoolsallaround2)（在线访问：https://firemoon411.github.io/mytoolsallaround2/）。
+> 本站只放图片处理工具。其他工具在另外两个网站：
+>
+> - 视频处理工具在 [mytoolsallaround2](https://github.com/firemoon411/mytoolsallaround2)（在线访问：https://firemoon411.github.io/mytoolsallaround2/）
+> - 文件处理与其他工具（PDF 转 Word、PDF 拆分、文字翻译、图片文字识别）在 [mytoolsallaround3](https://github.com/firemoon411/mytoolsallaround3)（在线访问：https://firemoon411.github.io/mytoolsallaround3/）
 
 - 🖼️ 图片处理
   - 图片裁剪：拖拽框选、常用比例、自动识别边框、预览并下载（纯浏览器处理，不上传）
