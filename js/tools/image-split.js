@@ -1,14 +1,14 @@
 /**
  * 图片处理 → 图片切割
  * 按「行 × 列」把图片均匀切成若干小图（例如 2×3、1×20），可单张下载或打包 ZIP 下载。
- * 纯浏览器端处理，图片不会上传到任何服务器。ZIP 用本站 vendor/docx2pdf/jszip.min.js。
+ * 纯浏览器端处理，图片不会上传到任何服务器。ZIP 用本站 vendor/jszip/jszip.min.js。
  */
 (function () {
   const FORMATS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
   const PRESETS = [[1, 2], [2, 1], [2, 2], [2, 3], [3, 3], [1, 3], [3, 1], [4, 4], [1, 9]];
   const MAX_N = 100;          // 每个方向最多切多少份
   const PREVIEW_SIDE = 1000;  // 预览用缩小图最长边
-  const ZIP_SRC = 'vendor/docx2pdf/jszip.min.js';
+  const ZIP_SRC = 'vendor/jszip/jszip.min.js';
 
   let zipPromise = null;
   function loadZip() {
