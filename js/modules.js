@@ -16,7 +16,7 @@ const MODULES = [
     id: 'image',
     name: '图片处理',
     icon: '🖼️',
-    desc: '图片压缩、裁剪、格式转换、加水印等',
+    desc: '图片裁剪、去除背景、去除水印、调色、切割、拼接等',
     tools: []
   },
   {

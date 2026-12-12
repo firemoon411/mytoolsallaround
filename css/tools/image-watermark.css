@@ -1,0 +1,47 @@
+/* ---------- 图片处理 → 图片去除水印（布局沿用 image-crop.css 的 crop-*、image-bg-remove.css 的 bgr-status） ---------- */
+.wmr-tip { margin: -4px 0 12px; }
+.wmr-size input { width: 120px; }
+.wmr-tool .crop-tol select {
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--panel);
+}
+
+.wmr-body { position: relative; }
+.wmr-body.zoomed { display: block; overflow: auto; max-height: 70vh; }
+.wmr-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.wmr-body .wmr-stage canvas { max-width: none; max-height: none; }
+#wmrView { cursor: none; }
+.wmr-stage.rect-mode #wmrView { cursor: crosshair; }
+
+.wmr-cursor {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.4);
+  background: rgba(255, 40, 80, .15);
+}
+.wmr-rect {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed #fff;
+  outline: 1px solid rgba(0,0,0,.5);
+  background: rgba(255, 40, 80, .3);
+}
+.wmr-status {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+#wmrHold { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
